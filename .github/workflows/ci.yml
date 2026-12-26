@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  verify:
+    strategy:
+      matrix:
+        os: [ ubuntu-latest, macos-latest ]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Format check
+        run: cargo fmt --check
+      - name: Run unit and integration tests
+        run: cargo test -- --nocapture
+      - name: Clippy strict lint
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Smoke test demo pipeline
+        run: cargo run -- demo --json > /dev/null
